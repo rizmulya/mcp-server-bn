@@ -87,7 +87,7 @@ server.tool(
     apiKey: z.string().describe("Binance API key"),
     apiSecret: z.string().describe("Binance API secret")
   },
-  async ({ apiKey, apiSecret }) => {
+  async ({ apiKey, apiSecret }: { apiKey: string; apiSecret: string }) => {
     await storeApiKeys(apiKey, apiSecret);
     const spotInitialized = await initializeBinanceClient();
     const futuresInitialized = await initializeFuturesClient();
@@ -115,7 +115,15 @@ server.tool(
     price: z.string().optional().describe("Order price (required for LIMIT orders)"),
     timeInForce: z.enum(["GTC", "IOC", "FOK"]).optional().describe("Time in force")
   },
-  async (args) => {
+  async (args: {
+    symbol: string;
+    side: "BUY" | "SELL";
+    type: "LIMIT" | "MARKET";
+    quantity?: string;
+    quoteOrderQty?: string;
+    price?: string;
+    timeInForce?: "GTC" | "IOC" | "FOK";
+  }) => {
     const order: SpotOrder = {
       symbol: args.symbol,
       side: args.side,
@@ -143,7 +151,7 @@ server.tool(
     symbol: z.string().describe("Trading pair symbol (e.g., BTCUSDT)"),
     orderId: z.number().describe("Order ID to cancel")
   },
-  async ({ symbol, orderId }) => {
+  async ({ symbol, orderId }: { symbol: string; orderId: number }) => {
     await cancelOrder(symbol, orderId);
     return {
       content: [
@@ -177,7 +185,7 @@ server.tool(
   {
     symbol: z.string().optional().describe("Trading pair symbol (optional)")
   },
-  async ({ symbol }) => {
+  async ({ symbol }: { symbol?: string }) => {
     const orders = await getOpenOrders(symbol);
     return {
       content: [
@@ -211,7 +219,22 @@ server.tool(
     activationPrice: z.string().optional().describe("Activation price for TRAILING_STOP_MARKET orders"),
     callbackRate: z.string().optional().describe("Callback rate for TRAILING_STOP_MARKET orders")
   },
-  async (args) => {
+  async (args: {
+    symbol: string;
+    side: "BUY" | "SELL";
+    type: "LIMIT" | "MARKET" | "STOP" | "STOP_MARKET" | "TAKE_PROFIT" | "TAKE_PROFIT_MARKET" | "TRAILING_STOP_MARKET";
+    quantity: string;
+    price?: string;
+    stopPrice?: string;
+    timeInForce?: "GTC" | "IOC" | "FOK" | "GTX";
+    reduceOnly?: boolean;
+    closePosition?: boolean;
+    positionSide?: "BOTH" | "LONG" | "SHORT";
+    workingType?: "MARK_PRICE" | "CONTRACT_PRICE";
+    priceProtect?: boolean;
+    activationPrice?: string;
+    callbackRate?: string;
+  }) => {
     const order: FuturesOrder = {
       symbol: args.symbol,
       side: args.side,
@@ -246,7 +269,7 @@ server.tool(
     symbol: z.string().describe("Trading pair symbol (e.g., BTCUSDT)"),
     orderId: z.number().describe("Order ID to cancel")
   },
-  async ({ symbol, orderId }) => {
+  async ({ symbol, orderId }: { symbol: string; orderId: number }) => {
     await cancelFuturesOrder(symbol, orderId);
     return {
       content: [
@@ -281,7 +304,7 @@ server.tool(
     symbol: z.string().describe("Trading pair symbol (e.g., BTCUSDT)"),
     leverage: z.number().describe("Leverage value (1-125)")
   },
-  async ({ symbol, leverage }) => {
+  async ({ symbol, leverage }: { symbol: string; leverage: number }) => {
     const settings: LeverageSettings = {
       symbol: symbol,
       leverage: leverage,
@@ -319,7 +342,7 @@ server.tool(
   {
     symbol: z.string().optional().describe("Trading pair symbol (optional)")
   },
-  async ({ symbol }) => {
+  async ({ symbol }: { symbol?: string }) => {
     const orders = await getFuturesOpenOrders(symbol);
     return {
       content: [
@@ -337,7 +360,7 @@ server.tool(
   {
     symbol: z.string().describe("Trading pair symbol (e.g., BTCUSDT)")
   },
-  async ({ symbol }) => {
+  async ({ symbol }: { symbol: string }) => {
     const rate = await getFundingRate(symbol);
     return {
       content: [

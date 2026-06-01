@@ -7,8 +7,9 @@ WORKDIR /app
 # Install build dependencies
 RUN apk add --no-cache python3 make g++ git
 
-# Install pnpm
-RUN npm install -g pnpm@latest typescript
+# Install a Node 20 compatible pnpm
+# pnpm@11 requires Node >=22 and fails on Node 20 with node:sqlite module usage
+RUN npm install -g pnpm@9 typescript
 
 # Copy package files
 COPY package.json pnpm-lock.yaml ./
@@ -32,7 +33,7 @@ RUN apk add --no-cache python3 make g++
 
 # Copy package files and install production dependencies
 COPY package.json pnpm-lock.yaml ./
-RUN npm install -g pnpm@latest && \
+RUN npm install -g pnpm@9 && \
     pnpm install --prod --frozen-lockfile --ignore-scripts
 
 # Copy built files
